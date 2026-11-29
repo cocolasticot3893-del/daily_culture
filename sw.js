@@ -1,9 +1,10 @@
-const CACHE_NAME = "daily-culture-v-20261118131810";
+﻿const CACHE_NAME = "daily-culture-v-20261127202502";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./gemini-help-widget.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"

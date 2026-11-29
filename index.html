@@ -174,5 +174,125 @@
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+  <script defer src="./gemini-help-widget.js"></script>
+  <script>
+    (function () {
+      function initBanquetWidget() {
+        if (!window.GeminiHelpWidget) return;
+        window.GeminiHelpWidget.init({
+          appName: "Le Banquet des Muses",
+          appSubtitle: "Culture Générale & Assistant Gemini",
+          mode: "client",
+          apiKeyStorageKeys: ["dc_gemini_api_key", "GEMINI_API_KEY"],
+          manual: {
+            summary: "PWA 100 % locale de culture générale générative couvrant 14 domaines, avec archives hors-ligne IndexedDB (DailyCultureDB), QCM, flashcards Anki FSRS et export Obsidian.",
+            sections: [
+              {
+                icon: "🔑",
+                title: "Clé API & Modèles Gemini",
+                items: [
+                  "Renseignez votre clé AI Studio dans Config ou via le bouton 🔑 Clé API (stockage local uniquement : dc_gemini_api_key).",
+                  "Synchronisez les modèles compatibles via GET /v1beta/models (défaut : gemini-flash-latest)."
+                ]
+              },
+              {
+                icon: "🏛",
+                title: "14 Catégories & Fournée Quotidienne",
+                items: [
+                  "Domaines : Philosophie, Beaux-Arts, Littérature, Architecture, Musique & Jazz, Cinéma, Sciences, Mythologie, Histoire & Géopolitique, Théâtre, Photographie, Design, Arts Numériques, Poésie.",
+                  "Mode Trio : 1 seule requête Gemini génère 3 sujets pondérés vers les domaines les moins explorés."
+                ]
+              },
+              {
+                icon: "📖",
+                title: "Profondeur Éditoriale & Révision",
+                items: [
+                  "Format 3 min (dense) : synthèse haute précision ; Format 6 min (deep) : analyse académique approfondie.",
+                  "Chaque fiche inclut un QCM conceptuel et des flashcards atomiques cliquables."
+                ]
+              },
+              {
+                icon: "🗄️",
+                title: "Archives IndexedDB, Favoris & Exports",
+                items: [
+                  "Stockage local dans DailyCultureDB avec recherche plein texte, filtre par domaine et marquage Favoris (★).",
+                  "Exports directs : Anki (.tsv), Obsidian (.md) et sauvegarde/restauration complète (.json)."
+                ]
+              }
+            ],
+            quickQuestions: [
+              "Comment fonctionne le tirage pondéré des 14 catégories ?",
+              "Quelle différence entre le format 3 min et 6 min ?",
+              "Comment exporter mes flashcards vers Anki ou Obsidian ?",
+              "Où sont stockées mes fiches et ma clé API ?"
+            ]
+          },
+          quickActions: [
+            "Approfondir la fiche actuelle",
+            "Liens avec d'autres domaines culturels",
+            "Pose-moi 3 questions socratiques sur ce sujet",
+            "Suggérer 3 œuvres ou lectures complémentaires"
+          ],
+          systemPrompt: [
+            "Tu es l'assistant érudit de l'application 'Le Banquet des Muses — Daily Culture'.",
+            "Tu maîtrises parfaitement le fonctionnement de l'app (14 catégories culturelles, génération Trio pondérée ou unitaire, profondeurs 'dense' 3 min / 'deep' 6 min, base locale IndexedDB DailyCultureDB, favoris ★, quiz, flashcards Anki .tsv, export Obsidian .md, sauvegarde JSON, clé localStorage dc_gemini_api_key).",
+            "Tu dialogues en français avec rigueur académique et clarté, en explicitant brièvement les termes techniques rares entre parenthèses.",
+            "Appuie-toi sur le contexte applicatif fourni (fiche ouverte, vue active, statistiques) pour personnaliser tes réponses."
+          ].join(" "),
+          getContext: function () {
+            var activeNav = document.querySelector(".nav-btn.active");
+            var activeView = activeNav ? activeNav.getAttribute("data-target") : "today";
+            var totalBadge = document.getElementById("totalCountBadge");
+            var streakBadge = document.getElementById("streakBadge");
+            var depthEl = document.getElementById("depthSelect");
+            var catEl = document.getElementById("categorySelect");
+            var modelEl = document.getElementById("modelSelect");
+
+            var ctx = {
+              vueActive: activeView,
+              totalFiches: totalBadge ? totalBadge.textContent : "",
+              serieJours: streakBadge ? streakBadge.textContent : "",
+              profondeur: depthEl ? depthEl.value : (localStorage.getItem("dc_editorial_depth") || "dense"),
+              modeTirage: catEl ? catEl.value : "TRIO",
+              modeleApp: modelEl ? modelEl.value : (localStorage.getItem("dc_gemini_model") || "gemini-flash-latest")
+            };
+
+            try {
+              if (typeof currentEntry !== "undefined" && currentEntry) {
+                ctx.ficheOuverte = {
+                  id: currentEntry.id,
+                  categorie: currentEntry.categoryName,
+                  titre: currentEntry.title,
+                  epoque: currentEntry.era || "",
+                  accroche: currentEntry.hook,
+                  these: currentEntry.thesis,
+                  oeuvrePivot: currentEntry.keyWorkAnalysis,
+                  citation: currentEntry.quote ? (currentEntry.quote + " — " + (currentEntry.quoteAuthor || "")) : "",
+                  favori: Boolean(currentEntry.favorite)
+                };
+              } else {
+                var titleEl = document.querySelector("#todayContent .article-title");
+                var hookEl = document.querySelector("#todayContent .article-hook");
+                if (titleEl) {
+                  ctx.ficheAffichee = {
+                    titre: titleEl.textContent,
+                    accroche: hookEl ? hookEl.textContent : ""
+                  };
+                }
+              }
+            } catch (_e) {}
+
+            return ctx;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initBanquetWidget);
+      } else {
+        initBanquetWidget();
+      }
+    })();
+  </script>
 </body>
 </html>
